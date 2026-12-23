@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d5c46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TeamHub" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>TeamHub — Private Trip Manager</title>
+  <style>
+    :root {
+      --bg-app: #eae6df;
+      --bg-panel: #ffffff;
+      --bg-header: #f0f2f5;
+      --bg-rail: #f0f2f5;
+      --bg-search: #f0f2f5;
+      --bg-chat: #efeae2;
+      --bg-hover: #f5f6f6;
+      --bg-active: #f0f2f5;
+      --bg-incoming: #ffffff;
+      --bg-outgoing: #d9fdd3;
+      --bg-input: #ffffff;
+      --bg-modal: #ffffff;
+      --text-primary: #111b21;
+      --text-secondary: #54656f;
+      --text-muted: #667781;
+      --border: #e9edef;
+      --accent: #00a884;
+      --accent-dark: #008069;
+      --accent-deep: #0d5c46;
+      --danger: #ea0038;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --ok: #0d5c46;
+      --ok-bg: #dcfce7;
+      --shadow-sm: 0 1px 1px rgba(11, 20, 26, 0.13);
+      --shadow-md: 0 4px 16px rgba(11, 20, 26, 0.14);
+      --doodle-opacity: 0.055;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0c1317;
+      --bg-panel: #111b21;
+      --bg-header: #202c33;
+      --bg-rail: #202c33;
+      --bg-search: #202c33;
+      --bg-chat: #0b141a;
+      --bg-hover: #202c33;
+      --bg-active: #2a3942;
+      --bg-incoming: #202c33;
+      --bg-outgoing: #005c4b;
+      --bg-input: #2a3942;
+      --bg-modal: #233138;
+      --text-primary: #e9edef;
+      --text-secondary: #aebac1;
+      --text-muted: #8696a0;
+      --border: #222d34;
+      --accent: #00a884;
+      --accent-dark: #00a884;
+      --accent-deep: #0d5c46;
+      --danger: #f15c6d;
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --ok: #6ee7b7;
+      --ok-bg: rgba(16, 185, 129, 0.16);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 24px rgba(0, 0, 0, 0.45);
+      --doodle-opacity: 0.04;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+      border: none;
+      background: none;
+      outline: none;
+    }
+    button { cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(134, 150, 160, 0.35); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(134, 150, 160, 0.55); }
+
+    /* Private Team Lock Gate */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(155deg, #0b141a 0%, #0d5c46 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 300;
+    }
+    .lock-card {
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 400px;
+      padding: 28px 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+    .lock-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(0, 168, 132, 0.14);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+    .lock-card h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .lock-card p.sub { font-size: 13.5px; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.45; }
+    .lock-form { text-align: left; }
+    .lock-error { color: var(--danger); font-size: 12.5px; margin-bottom: 10px; min-height: 16px; }
+    .member-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .member-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-search);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .member-chip.active { background: var(--accent-deep); border-color: var(--accent-deep); color: #fff; }
+    .lock-hint {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-search);
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    /* Main App Shell */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
+      background: var(--bg-panel);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Navigation Rail */
+    .nav-rail {
+      width: 60px;
+      min-width: 60px;
+      background: var(--bg-rail);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      z-index: 20;
+    }
+    .rail-group { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .rail-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      position: relative;
+      transition: background 0.15s, color 0.15s;
+    }
+    .rail-btn:hover { background: rgba(134, 150, 160, 0.15); }
+    .rail-btn.active { background: rgba(134, 150, 160, 0.22); color: var(--text-primary); }
+    .rail-label { display: none; font-size: 10.5px; font-weight: 600; line-height: 1; margin-top: 2px; }
+    .rail-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      border: 2px solid var(--bg-rail);
+    }
+
+    /* Sidebar Panel */
+    .sidebar {
+      width: 410px;
+      min-width: 320px;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: var(--bg-panel);
+      z-index: 15;
+      overflow: hidden;
+    }
+    .sidebar-header {
+      height: 60px;
+      min-height: 60px;
+      padding: 0 14px 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-panel);
+    }
+    .sidebar-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .sidebar-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .private-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: rgba(0, 168, 132, 0.12);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .new-trip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent-deep);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .new-trip-btn:hover { background: var(--accent-dark); }
+    .new-trip-btn:active { transform: scale(0.96); }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: background 0.15s;
+    }
+    .icon-btn:hover { background: rgba(134, 150, 160, 0.15); }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+
+    /* Search & Date Strip */
+    .search-box-wrap { padding: 4px 12px 8px; }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-search);
+      border-radius: 8px;
+      height: 36px;
+      padding: 0 12px;
+      color: var(--text-secondary);
+    }
+    .search-box input { flex: 1; font-size: 14px; color: var(--text-primary); }
+    .search-box input::placeholder { color: var(--text-muted); }
+
+    .date-strip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px 10px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .date-strip::-webkit-scrollbar { display: none; }
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 6px 5px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .date-pill:hover { background: var(--bg-hover); }
+    .date-pill-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+    .date-pill-title { font-size: 12px; font-weight: 700; color: var(--text-primary); }
+    .date-pill-sub { font-size: 10.5px; font-weight: 500; color: var(--text-muted); }
+    .date-pill-count {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--bg-search);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .date-pill.active { background: #0d5c46; border-color: #0d5c46; color: #fff; }
+    .date-pill.active .date-pill-title { color: #fff; }
+    .date-pill.active .date-pill-sub { color: rgba(255, 255, 255, 0.8); }
+    .date-pill.active .date-pill-count { background: #fff; color: #0d5c46; }
+    .date-pill.pick-date {
+      border: 1.5px dashed #34d399;
+      background: #f0fdf8;
+      color: #0d5c46;
+      padding: 9px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .date-pill.pick-date {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+    .date-pill.pick-date.active {
+      background: #0d5c46;
+      border: 1.5px solid #0d5c46;
+      color: #fff;
+      padding: 5px 6px 5px 9px;
+    }
+
+    /* Trip List */
+    .list-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; }
+    .chat-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: background 0.12s;
+      border-bottom: 1px solid var(--border);
+    }
+    .chat-row:hover { background: var(--bg-hover); }
+    .chat-row.active { background: var(--bg-active); }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      min-width: 46px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+      user-select: none;
+    }
+    .avatar.sm { width: 38px; height: 38px; min-width: 38px; font-size: 13.5px; }
+    .avatar.lg { width: 84px; height: 84px; min-width: 84px; font-size: 28px; }
+
+    .chat-row-body { flex: 1; min-width: 0; }
+    .chat-row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+    .chat-name { font-size: 15.5px; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-row-bottom { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .chat-preview { font-size: 13px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .status-badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .status-badge.warn { background: var(--warn-bg); color: var(--warn); }
+
+    /* Main Workspace Area */
+    .chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-chat);
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .chat-wallpaper {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: var(--doodle-opacity);
+      background-image: radial-gradient(circle at 20% 25%, var(--text-primary) 1.5px, transparent 1.5px),
+                        radial-gradient(circle at 80% 35%, var(--text-primary) 1.2px, transparent 1.2px),
+                        radial-gradient(circle at 45% 70%, var(--text-primary) 1.5px, transparent 1.5px);
+      background-size: 90px 90px;
+      z-index: 0;
+    }
+
+    .welcome-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px;
+      background: var(--bg-header);
+      z-index: 2;
+      border-bottom: 6px solid var(--accent);
+    }
+    .welcome-view h2 { font-size: 24px; font-weight: 600; margin-bottom: 10px; }
+    .welcome-view p { font-size: 14px; color: var(--text-secondary); max-width: 400px; line-height: 1.5; margin-bottom: 18px; }
+
+    /* Trip Header */
+    .chat-header {
+      height: 62px;
+      min-height: 62px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 5;
+    }
+    .chat-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; cursor: pointer; }
+    .back-btn { display: none; }
+    .chat-header-meta { min-width: 0; }
+    .chat-header-name { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-header-status { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Sub-view Tabs (Notepad vs Team Chat) */
+    .view-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 4;
+      flex-wrap: wrap;
+    }
+    .view-tab-group { display: flex; gap: 6px; }
+    .view-tab {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-search);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .view-tab.active {
+      background: var(--accent-deep);
+      color: #fff;
+    }
+    .view-tab-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Trip Notepad View */
+    .notepad-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px 28px;
+      z-index: 2;
+      position: relative;
+    }
+    .notepad-card {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .notepad-card-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-header);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .notepad-card-head h3 { font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .notepad-meta-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .notepad-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .notepad-row {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s;
+    }
+    .notepad-row:last-child { border-bottom: none; }
+    .notepad-row:focus-within { background: rgba(0, 168, 132, 0.04); }
+    .notepad-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .req-star { color: var(--danger); font-weight: 700; }
+    .notepad-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .notepad-input {
+      width: 100%;
+      background: var(--bg-search);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      color: var(--text-primary);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .notepad-input::placeholder { color: var(--text-muted); font-size: 13px; }
+    .notepad-input:focus { border-color: var(--accent); background: var(--bg-panel); }
+    .notepad-input.missing { border-color: rgba(245, 158, 11, 0.55); }
+    .notepad-input.filled { border-color: rgba(0, 168, 132, 0.45); }
+    .notepad-input.balance-highlight { font-weight: 700; color: var(--accent-deep); }
+    [data-theme="dark"] .notepad-input.balance-highlight { color: #6ee7b7; }
+    .field-check {
+      width: 18px;
+      min-width: 18px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .field-check.ok { color: var(--accent); }
+    .field-check.miss { color: var(--warn); }
+
+    .pay-toggle-group {
+      display: inline-flex;
+      gap: 8px;
+      width: 100%;
+    }
+    .pay-option-btn {
+      flex: 1;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-search);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .pay-option-btn:hover { background: var(--bg-hover); }
+    .pay-option-btn.active-paid {
+      background: var(--ok-bg);
+      border-color: var(--accent);
+      color: var(--ok);
+    }
+    .pay-option-btn.active-topay {
+      background: var(--warn-bg);
+      border-color: #d97706;
+      color: var(--warn);
+    }
+
+    /* Below-notepad chat section */
+    .below-chat-wrap {
+      max-width: 720px;
+      margin: 18px auto 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .below-chat-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 4px 0 6px;
+    }
+    .below-chat-divider::before,
+    .below-chat-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(134, 150, 160, 0.28);
+    }
+    .msg-image {
+      width: 260px;
+      max-width: 100%;
+      border-radius: 6px;
+      display: block;
+      margin-bottom: 4px;
+      object-fit: cover;
+      max-height: 240px;
+    }
+    .msg-video {
+      width: 280px;
+      max-width: 100%;
+      border-radius: 6px;
+      display: block;
+      margin-bottom: 4px;
+      max-height: 240px;
+      background: #000;
+    }
+    .voice-bubble {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 215px;
+      padding: 4px 2px;
+    }
+    .voice-play-btn {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .voice-wave { flex: 1; display: flex; align-items: center; gap: 2.5px; height: 28px; }
+    .wave-bar { width: 3px; border-radius: 2px; background: rgba(134, 150, 160, 0.45); transition: background 0.15s; }
+    .wave-bar.played { background: var(--accent); }
+    .voice-dur { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .recording-bar {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-input);
+      border-radius: 8px;
+      padding: 9px 14px;
+    }
+    .rec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--danger);
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .notepad-footer {
+      padding: 12px 20px;
+      background: var(--bg-header);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .last-edited { font-size: 12px; color: var(--text-muted); }
+
+    /* Messages View */
+    .messages-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 6% 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 2;
+      position: relative;
+    }
+    .shared-note {
+      align-self: center;
+      background: #e7fce3;
+      color: #0d5c46;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      max-width: 500px;
+      text-align: center;
+      margin: 4px 0 6px;
+      box-shadow: var(--shadow-sm);
+    }
+    [data-theme="dark"] .shared-note { background: #0a332c; color: #6ee7b7; }
+    .msg-row { display: flex; flex-direction: column; max-width: 74%; position: relative; }
+    .msg-row.in { align-self: flex-start; }
+    .msg-row.out { align-self: flex-end; }
+    .msg-row.has-reaction { margin-bottom: 12px; }
+    .bubble {
+      padding: 7px 10px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-sm);
+      font-size: 14px;
+      line-height: 1.42;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+    .msg-row.in .bubble { background: var(--bg-incoming); border-top-left-radius: 0; }
+    .msg-row.out .bubble { background: var(--bg-outgoing); border-top-right-radius: 0; }
+    .bubble.deleted { font-style: italic; color: var(--text-muted); }
+    .msg-sender { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+    .edited-tag { font-size: 10.5px; color: var(--text-muted); font-style: italic; margin-right: 4px; }
+    .msg-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      float: right;
+      margin: 6px 0 -2px 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .inline-edit-wrap { display: flex; flex-direction: column; gap: 6px; min-width: 240px; }
+    .inline-edit-wrap textarea {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--accent);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 14px;
+      min-height: 52px;
+    }
+    .inline-edit-actions { display: flex; justify-content: flex-end; gap: 6px; }
+    .msg-actions {
+      position: absolute;
+      top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 5px;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.14s;
+      z-index: 10;
+    }
+    .msg-row.out .msg-actions { right: calc(100% + 6px); }
+    .msg-row.in .msg-actions { left: calc(100% + 6px); }
+    .msg-row:hover .msg-actions { opacity: 1; pointer-events: auto; }
+    .msg-act-btn {
+      min-width: 26px;
+      height: 26px;
+      padding: 0 5px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .msg-act-btn:hover { background: var(--bg-hover); }
+    .msg-act-btn.edit-pill { color: var(--accent-dark); font-weight: 600; }
+
+    /* Composer Bar */
+    .composer {
+      background: var(--bg-header);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 6;
+      border-top: 1px solid var(--border);
+    }
+    .composer-input-wrap { flex: 1; background: var(--bg-input); border-radius: 8px; padding: 9px 14px; }
+    .composer-input-wrap input { width: 100%; font-size: 14.5px; color: var(--text-primary); }
+    .composer-input-wrap input::placeholder { color: var(--text-muted); }
+    .send-btn {
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .send-btn:hover { background: var(--accent-dark); }
+
+    /* Buttons & Form Fields */
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 5px; font-weight: 600; }
+    .field input, .field textarea {
+      width: 100%;
+      background: var(--bg-search);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 14px;
+    }
+    .btn { padding: 8px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+    .btn-ghost { color: var(--text-secondary); }
+    .btn-ghost:hover { background: var(--bg-hover); }
+    .btn-outline { border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-primary); }
+    .btn-outline:hover { background: var(--bg-hover); }
+    .btn-primary { background: var(--accent-deep); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-full { width: 100%; justify-content: center; padding: 11px; font-size: 14.5px; }
+
+    /* Drawer */
+    .info-drawer {
+      width: 320px;
+      min-width: 280px;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 16;
+      overflow-y: auto;
+    }
+    .drawer-header {
+      height: 62px;
+      min-height: 62px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+    }
+    .drawer-section { padding: 14px 18px; border-bottom: 8px solid var(--bg-search); }
+    .drawer-action {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0;
+      font-size: 14.5px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .drawer-action:last-child { border-bottom: none; }
+    .drawer-action.danger { color: var(--danger); }
+    .switch {
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: #8696a0;
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .switch.on { background: var(--accent); }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+    .switch.on::after { transform: translateX(18px); }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 20, 26, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-card {
+      background: var(--bg-modal);
+      color: var(--text-primary);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+    .modal-card h3 { font-size: 18px; margin-bottom: 12px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111b21;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      box-shadow: var(--shadow-md);
+      z-index: 250;
+      pointer-events: none;
+    }
+    .notif-banner {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      padding: 12px 14px;
+      z-index: 260;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      animation: slideIn 0.2s ease;
+    }
+    .notif-banner.warn { border-left-color: #d97706; }
+    .notif-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .notif-banner-body { font-size: 12.5px; color: var(--text-secondary); line-height: 1.4; }
+    .notif-banner-meta { font-size: 11px; color: var(--text-muted); }
+    @keyframes slideIn {
+      from { transform: translateX(24px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .member-dir-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .member-dir-row:last-child { border-bottom: none; }
+    .member-dir-info { flex: 1; min-width: 0; }
+    .member-dir-name { font-size: 14px; font-weight: 600; }
+    .member-dir-phone { font-size: 12px; color: var(--text-muted); }
+    .member-dir-tags { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+    .mini-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--bg-search);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .mini-tag.on {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: transparent;
+    }
+
+    .notif-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .notif-item.unread { background: rgba(0, 168, 132, 0.06); }
+    .notif-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .notif-item-body { font-size: 12.5px; color: var(--text-secondary); line-height: 1.4; }
+    .notif-item-foot { font-size: 11px; color: var(--text-muted); }
+
+    .history-panel {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .history-trip-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .history-trip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .history-msg-row {
+      font-size: 13px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      line-height: 1.4;
+    }
+    .history-msg-row:last-child { border-bottom: none; }
+
+    /* Dedicated History Page */
+    .history-page {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-chat);
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .history-page-header {
+      height: 62px;
+      min-height: 62px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .history-page-header h2 { font-size: 18px; font-weight: 700; }
+    .history-page-toolbar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .history-page-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 18px 32px;
+    }
+    .history-page-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .history-list-item {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s, border-color 0.12s, background 0.12s;
+      text-align: left;
+      width: 100%;
+    }
+    .history-list-item:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+      transform: translateY(-1px);
+    }
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .cal-title { font-size: 15.5px; font-weight: 700; }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .cal-dow {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+    .cal-day {
+      height: 36px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background 0.12s;
+    }
+    .cal-day:hover { background: var(--bg-hover); }
+    .cal-day.empty { pointer-events: none; }
+    .cal-day.today { border: 1.5px solid var(--accent); font-weight: 700; }
+    .cal-day.selected { background: var(--accent-deep); color: #fff; font-weight: 700; }
+    .cal-day.has-trips::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      bottom: 3px;
+    }
+    .cal-day.selected.has-trips::after { background: #fff; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 820px) {
+      .nav-rail {
+        position: fixed; bottom: 0; left: 0; right: 0; top: auto;
+        width: 100%; min-width: 0;
+        height: calc(60px + env(safe-area-inset-bottom, 0px));
+        flex-direction: row;
+        justify-content: space-around;
+        padding: 4px 10px env(safe-area-inset-bottom, 0px);
+        border-right: none;
+        border-top: 1px solid var(--border);
+        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+      }
+      .rail-group { flex-direction: row; gap: 12px; }
+      .rail-btn {
+        width: auto;
+        min-width: 54px;
+        height: 48px;
+        border-radius: 12px;
+        flex-direction: column;
+        padding: 4px 10px;
+      }
+      .rail-btn.active {
+        background: rgba(0, 168, 132, 0.14);
+        color: var(--accent-deep);
+      }
+      [data-theme="dark"] .rail-btn.active { color: #6ee7b7; }
+      .rail-label { display: block; }
+      .sidebar-header {
+        background: var(--accent-deep);
+        color: #fff;
+        padding-top: env(safe-area-inset-top, 0px);
+        height: calc(58px + env(safe-area-inset-top, 0px));
+      }
+      .sidebar-header .private-pill {
+        background: rgba(255, 255, 255, 0.18);
+        color: #fff;
+      }
+      .sidebar-header .new-trip-btn {
+        background: #fff;
+        color: var(--accent-deep);
+      }
+      .chat-header {
+        background: var(--accent-deep);
+        color: #fff;
+        border-bottom: none;
+        padding-top: env(safe-area-inset-top, 0px);
+        height: calc(58px + env(safe-area-inset-top, 0px));
+      }
+      .chat-header .chat-header-status { color: rgba(255, 255, 255, 0.85); }
+      .chat-header .icon-btn { color: #fff; }
+      .chat-header .btn-outline {
+        background: rgba(255, 255, 255, 0.18);
+        border-color: rgba(255, 255, 255, 0.35);
+        color: #fff;
+      }
+      .chat-header .btn-ghost { color: #fff !important; }
+      .history-page-header {
+        background: var(--accent-deep);
+        color: #fff;
+        border-bottom: none;
+      }
+      .history-page-header .icon-btn { color: #fff; }
+      .sidebar { width: 100%; max-width: none; min-width: 0; padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+      .app-shell.trip-open .sidebar, .app-shell.trip-open .nav-rail { display: none; }
+      .app-shell:not(.trip-open) .chat-area { display: none; }
+      .back-btn { display: flex; }
+      .chat-header { padding: 0 8px; gap: 6px; }
+      .chat-header .btn-sm { padding: 6px 9px; font-size: 11.5px; }
+      .composer { padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); }
+      .notepad-scroll { padding: 12px 10px 20px; }
+      .notepad-row { grid-template-columns: 1fr; gap: 5px; padding: 10px 14px; }
+      .notepad-input { font-size: 16px; }
+      .composer-input-wrap input { font-size: 16px; }
+      .field input, .field textarea { font-size: 16px; }
+      .info-drawer { position: fixed; inset: 0; width: 100%; z-index: 40; }
+      .msg-row { max-width: 88%; }
+    }
+  
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .live-pill.offline {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .live-pill.online .live-dot {
+      animation: livePulse 2s infinite;
+    }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .reminder-card {
+      margin: 12px 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .reminder-card-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .upload-progress {
+      font-size: 12px;
+      color: var(--accent-dark);
+      font-weight: 600;
+      padding: 4px 10px;
+      text-align: center;
+      background: var(--bg-header);
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 820px) {
+      .sidebar-header .live-pill {
+        background: rgba(255, 255, 255, 0.18);
+        color: #fff;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Private Team Setup / Login Gate -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+      <div class="lock-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h1 id="lockTitle">Private Team Workspace</h1>
+      <p class="sub" id="lockSubtitle">Sign in with your name or mobile number and your private team passcode.</p>
+
+      <!-- First-time Setup Form -->
+      <form id="setupForm" class="lock-form hidden" autocomplete="off">
+        <div class="field">
+          <label>Workspace Name</label>
+          <input type="text" id="setupWorkspaceInput" placeholder="e.g. Sri Murugan Logistics" value="TeamHub" />
+        </div>
+        <div class="field">
+          <label>Your Name</label>
+          <input type="text" id="setupNameInput" placeholder="Enter your name" required />
+        </div>
+        <div class="field">
+          <label>Mobile Number (optional)</label>
+          <input type="tel" id="setupPhoneInput" placeholder="+91 98450 00000" />
+        </div>
+        <div class="field">
+          <label>Create Private Team Passcode (min 6 chars)</label>
+          <input type="password" id="setupPasscodeInput" placeholder="Create a strong team passcode" minlength="6" required />
+        </div>
+        <div class="field">
+          <label>Confirm Passcode</label>
+          <input type="password" id="setupPasscodeConfirm" placeholder="Re-enter passcode" minlength="6" required />
+        </div>
+        <div id="setupError" class="lock-error"></div>
+        <button type="submit" class="btn btn-primary btn-full" id="setupSubmitBtn">Create Team Workspace</button>
+      </form>
+
+      <!-- Normal Login Form -->
+      <form id="loginForm" class="lock-form hidden" autocomplete="on">
+        <div class="field">
+          <label>Name or Mobile Number</label>
+          <input type="text" id="lockNameInput" placeholder="Your name or mobile number (+91...)" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label>Team Passcode</label>
+          <input type="password" id="lockCodeInput" placeholder="Enter team passcode" autocomplete="current-password" required />
+        </div>
+        <div id="lockError" class="lock-error"></div>
+        <button type="submit" class="btn btn-primary btn-full" id="unlockBtn">Enter Team Workspace</button>
+      </form>
+
+      <div id="lockLoading" style="text-align:center; padding:18px 0; color:var(--text-muted); font-size:13.5px;">Connecting to workspace...</div>
+    </div>
+  </div>
+
+<div id="app" class="app-shell">
+    <nav class="nav-rail" aria-label="Primary navigation">
+      <div class="rail-group">
+        <button class="rail-btn active" data-tab="trips" title="Trips" aria-label="Trips">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="rail-label">Trips</span>
+          <span id="railCountBadge" class="rail-badge hidden">0</span>
+        </button>
+        <button class="rail-btn" data-tab="notifications" title="Notifications &amp; Reminders" aria-label="Notifications">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="rail-label">Alerts</span>
+          <span id="railNotifBadge" class="rail-badge hidden" style="background:#d97706;">0</span>
+        </button>
+      </div>
+      <div class="rail-group">
+        <button class="rail-btn" id="lockNowBtn" title="Sign out / Lock workspace" aria-label="Sign out">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
+        <button class="rail-btn" id="themeToggleBtn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="rail-btn" data-tab="settings" title="Settings" aria-label="Settings">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="rail-label">Settings</span>
+        </button>
+      </div>
+    </nav>
+
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title-wrap">
+          <div class="sidebar-title" id="sidebarTitle">Trips</div>
+          <span class="live-pill offline" id="liveStatusPill" title="Live sync status"><span class="live-dot"></span><span id="liveStatusText">Syncing</span></span>
+        </div>
+        <div class="header-actions" id="sidebarActions">
+          <button class="new-trip-btn" id="instantNewTripBtn" title="Create next trip in one click">+ Trip 01</button>
+        </div>
+      </div>
+
+      <div id="groupsControls">
+        <div class="search-box-wrap">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="chatSearchInput" placeholder="Search trip, consignor, vehicle no..." />
+          </div>
+        </div>
+        <div class="date-strip" id="dateStrip"></div>
+        <input type="date" id="customDateInput" class="hidden" aria-label="Pick a date" />
+      </div>
+
+      <div class="list-scroll" id="sidebarList"></div>
+    </aside>
+
+    <main class="chat-area">
+      <div class="chat-wallpaper"></div>
+
+      <section id="welcomeView" class="welcome-view hidden">
+        <h2>No Trip Selected</h2>
+        <p>Click the button below to instantly create a trip and fill out its 14 mandatory notepad fields for your team.</p>
+        <button class="btn btn-primary" id="welcomeCreateBtn">+ Trip 01</button>
+      </section>
+
+      <section id="activeTripView" style="display:flex; flex-direction:column; flex:1; min-height:0; z-index:2;">
+        <header class="chat-header">
+          <button class="icon-btn back-btn" id="mobileBackBtn" aria-label="Back to trips">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </button>
+          <div class="chat-header-left" id="tripHeaderInfoBtn" title="Click to view or rename trip">
+            <div class="avatar sm" id="headerAvatar"></div>
+            <div class="chat-header-meta">
+              <div class="chat-header-name" id="headerName"></div>
+              <div class="chat-header-status" id="headerStatus"></div>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-outline btn-sm" id="copyNotepadBtn" title="Copy formatted trip details">Copy Details</button>
+            <button class="btn btn-ghost btn-sm" id="editTripHeaderBtn" style="color:var(--accent-dark);">Rename / Info</button>
+          </div>
+        </header>
+
+        <div class="view-tabs">
+          <div class="view-tab-group">
+            <span class="view-tab active" style="cursor:default;">
+              📝 Trip Notepad &amp; Chat
+              <span id="notepadProgressBadge" class="status-badge warn">0/14</span>
+            </span>
+          </div>
+          <div class="view-tab-right">
+            <span id="activeDateChip" style="font-size:12px; font-weight:600; color:var(--text-secondary);"></span>
+          </div>
+        </div>
+
+        <!-- Unified Scroll: Trip Notepad + Team Chat Below -->
+        <div id="unifiedScroll" class="notepad-scroll">
+          <div id="notepadPanel"></div>
+          <div class="below-chat-wrap">
+            <div class="below-chat-divider">Team Chat &amp; Media Updates (<span id="chatCountBadge">0</span>)</div>
+            <div id="messagesContainer" style="display:flex; flex-direction:column; gap:7px;"></div>
+          </div>
+        </div>
+
+        <!-- Permanent Rich Composer (Text, Voice, Photo/Video) -->
+        <div id="uploadProgressBar" class="upload-progress hidden">Uploading media...</div>
+        <footer class="composer">
+          <button class="icon-btn" id="attachMediaBtn" title="Attach photo or video" aria-label="Attach photo or video">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+          <input type="file" id="mediaFileInput" accept="image/*,video/*" class="hidden" />
+
+          <div id="composerInputWrap" class="composer-input-wrap">
+            <input type="text" id="messageInput" placeholder="Write a message, share details, photo, video or voice note..." autocomplete="off" />
+          </div>
+
+          <div id="recordingBar" class="recording-bar hidden">
+            <span class="rec-dot"></span>
+            <span id="recordingTimer" style="font-weight:600; font-variant-numeric:tabular-nums;">0:00</span>
+            <span style="color:var(--text-muted); font-size:13px; flex:1;">Recording voice note...</span>
+            <button id="cancelRecordBtn" style="color:var(--danger); font-size:13px; font-weight:600;">Cancel</button>
+          </div>
+
+          <button class="send-btn" id="primaryActionBtn" title="Record voice note" aria-label="Record voice note">
+            <svg id="micIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            <svg id="sendIcon" class="hidden" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </footer>
+      </section>
+    </main>
+
+    <aside id="infoDrawer" class="info-drawer hidden"></aside>
+  </div>
+
+  <div id="modalRoot" class="hidden"></div>
+  <div id="toast" class="toast hidden"></div>
+  <div id="notifBanner" class="notif-banner hidden"></div>
+  <div id="historyPageRoot" class="hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

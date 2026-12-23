@@ -1,0 +1,20 @@
+{
+  "name": "teamhub",
+  "version": "1.0.0",
+  "description": "Shared private daily trip manager with real-time WebSocket sync, SQLite storage, media/voice uploads, and PWA support.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check db.js && node --check server.js && node --check public/app.js"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "ws": "^8.23.4"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
